@@ -5,8 +5,9 @@
 
 | 运行 | 分支 | 结论 | 链接 | 说明 |
 | --- | --- | --- | --- | --- |
-| 47536570725 | `main` | success（21s） | https://github.com/laisy25/clawhunt-2402/actions/runs/47536570725 | 三步全过：静态检查 0 违规、路由检查 5 条全干净、`75 passed` |
-| 47536796967 | `demo/ci-fail-smtplib` | failure（10s） | https://github.com/laisy25/clawhunt-2402/actions/runs/47536796967 | 分支只加了一行 `import smtplib`，静态检查在第一步就失败 |
+| 47537599998 | `main` | success（24s） | https://github.com/laisy25/clawhunt-2402/actions/runs/47537599998 | 当前代码：静态检查 0 违规、路由检查 5 条全干净、`78 passed` |
+| 47536995748 | `main` | success（19s） | https://github.com/laisy25/clawhunt-2402/actions/runs/47536995748 | 加固前的通过记录（`75 passed`），保留用于对比 |
+| 47536796967 | `demo/ci-fail-smtplib` | failure（10s） | https://github.com/laisy25/clawhunt-2402/actions/runs/47536796967 | 分支只加了一行 `import smtplib`，静态检查在第一步失败 |
 
 ## 失败运行的日志摘录（验收①）
 
@@ -24,7 +25,7 @@ FAIL sms_notify.py:7:7  import smtplib  [email]  SMTP 发信：ops 不得直接�
 ##[error]Process completed with exit code 1.
 ```
 
-`demo/ci-fail-smtplib` 分支保留在远端作为凭证，不合入 `main`；后续 `main` 上的提交
+`demo/ci-fail-smtplib` 分支保留在远端作为凭证，不合入 `main`；`main` 上后续提交
 （README/evidence 补链接）同样触发本工作流，运行记录可在仓库 Actions 页查看。
 
 ## 复跑方式
@@ -32,5 +33,5 @@ FAIL sms_notify.py:7:7  import smtplib  [email]  SMTP 发信：ops 不得直接�
 ```bash
 python tools/check_ops_no_send.py   # exit 0
 python tools/check_ops_routes.py    # exit 0
-python -m pytest                    # 75 passed
+python -m pytest                    # 78 passed
 ```

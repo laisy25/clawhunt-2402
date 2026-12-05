@@ -59,7 +59,7 @@ python tools/check_ops_no_send.py --root tests/fixtures; echo "exit=$?"
 真实流水线里，`demo/ci-fail-smtplib` 分支只加了一个 `import smtplib`，GitHub Actions
 的 `静态检查 · ops 包无外发依赖` 步骤随即失败：
 
-- 通过（main）：https://github.com/laisy25/clawhunt-2402/actions/runs/47536570725
+- 通过（main）：https://github.com/laisy25/clawhunt-2402/actions/runs/47537599998
 - 失败（demo 分支）：https://github.com/laisy25/clawhunt-2402/actions/runs/47536796967
 
 日志摘录见 `evidence/ci-failure-log.txt`，运行对照见 `evidence/github-actions.md`。
