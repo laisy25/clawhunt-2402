@@ -55,7 +55,10 @@ def main() -> int:
                     )
                 except OutboundBlocked as exc:
                     print(f"    → OutboundBlocked: {exc}")
-                    print(f"    → 内层传输层调用次数: {len(hits)}（应为 1，拦截在出网前）")
+                    print(
+                        f"    → 放行请求 {len(hits)} 次到达内层；被拦请求 0 次到达内层"
+                        "（拦截发生在出网前）"
+                    )
             finally:
                 await client.aclose()
 

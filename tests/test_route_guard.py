@@ -100,6 +100,14 @@ def test_all_forbidden_tokens_detected(path: str, token: str) -> None:
     assert violations[0].path == f"/api/ops{path}"
 
 
+@pytest.mark.parametrize("path", ["/resend", "/sender", "/pushpin", "/broadcasts", "/publishable"])
+def test_substring_only_paths_are_not_flagged(path: str) -> None:
+    """只含子串的路径不误杀：按分隔符切词后精确比对禁用动词。"""
+
+    app = build_app([("POST", path)])
+    assert find_forbidden_ops_routes(app) == []
+
+
 def test_token_in_router_prefix_detected() -> None:
     app = FastAPI()
     router = APIRouter(prefix="/api/ops/push")

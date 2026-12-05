@@ -10,7 +10,7 @@
 python -m pip install -r requirements.txt
 python tools/check_ops_no_send.py      # ① 静态检查：ops 包无外发依赖
 python tools/check_ops_routes.py       # ② 路由检查：/api/ops 无发送动词
-python -m pytest                       # ③ 单元测试（78 passed）
+python -m pytest                       # ③ 单元测试（83 passed）
 ```
 
 一键复跑三条（Linux/macOS 与 Windows 均可用）：
@@ -41,7 +41,7 @@ app/ops/summaries.py           摘要模板、待办抽取、草稿状态
 tools/check_ops_no_send.py     CI 静态检查（AST）
 tools/check_ops_routes.py      CI 路由检查
 tools/dump_rule_table.py       导出 docs/rule-table.md（--check 防文档漂移）
-tests/                         78 个用例，含故意违规夹具
+tests/                         83 个用例，含故意违规夹具
 evidence/                      每次实跑的输出与 CI 运行记录
 docs/threat-model.md           15 类绕过面与残留风险
 docs/rule-table.md             31 个禁止模块的完整快照
@@ -79,6 +79,10 @@ python tools/check_ops_routes.py --app-file tests/fixtures/bad_routes_app.py:app
 
 检查器兼容 FastAPI 0.141 的 `_IncludedRouter`（被 include 的路由挂在
 `original_router` 上）与 `starlette.Mount` 前缀拼接，不是只看顶层路由表。
+
+检查器按 `/`、`-`、`_`、`.` 把路径切成词后逐词比对禁用动词：`/api/ops/send`、
+`/api/ops/wechat-push`、`/api/ops/summary/send-now` 命中，`/api/ops/resend`
+这类只是含子串的路径不误杀。只查 ops 前缀。
 
 ### ③ 白名单外主机 → OutboundBlocked + 审计日志
 

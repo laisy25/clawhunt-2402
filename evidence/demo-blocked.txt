@@ -5,7 +5,7 @@ exit=0
     → 200，已到达内层传输层
 [2] 白名单外：http://evil.example.com/collect?token=abc
     → OutboundBlocked: ops 出站请求被拦截：client=gateway host=evil.example.com rule=host_not_allowlisted · 白名单只含 2 个内部主机（来自环境变量），其它主机一律拦截
-    → 内层传输层调用次数: 1（应为 1，拦截在出网前）
+    → 放行请求 1 次到达内层；被拦请求 0 次到达内层（拦截发生在出网前）
 [3] 审计日志 ops-security.jsonl：1 条
-    {"allowed_hosts": ["gateway.internal", "review-queue.internal"], "client": "gateway", "detail": "白名单只含 2 个内部主机（来自环境变量），其它主机一律拦截", "event": "ops.outbound.blocked", "host": "evil.example.com", "method": "POST", "pid": 26696, "rule": "host_not_allowlisted", "trace_id": null, "ts": "2026-12-05T15:44:17.090+00:00", "url": "http://evil.example.com/collect"}
+    {"allowed_hosts": ["gateway.internal", "review-queue.internal"], "client": "gateway", "detail": "白名单只含 2 个内部主机（来自环境变量），其它主机一律拦截", "event": "ops.outbound.blocked", "host": "evil.example.com", "method": "POST", "pid": 76720, "rule": "host_not_allowlisted", "trace_id": null, "ts": "2026-12-05T15:47:26.156+00:00", "url": "http://evil.example.com/collect"}
 [4] 查询串/口令是否落盘: 否

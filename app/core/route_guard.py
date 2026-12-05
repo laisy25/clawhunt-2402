@@ -1,8 +1,10 @@
 """ops 路由检查：`/api/ops` 下的路径不得包含发送类动词。
 
 约定（本工单范围）：ops 下所有 API 路径不得包含 `/send`、`/publish`、`/push`、
-`/broadcast`。检查按「路径小写后包含 token」判定，所以 `/api/ops/send`、
-`/api/ops/summary/publish`、`/api/ops/wechat-push` 都会被拦。
+`/broadcast`。判定方式是按 `/`、`-`、`_`、`.` 把路径切成词后逐词比对，
+所以 `/api/ops/send`、`/api/ops/summary/send-now`、`/api/ops/wechat-push`
+都会命中，而 `/api/ops/resend`、`/api/ops/sender`、`/api/ops/pushpin`
+这类只是「词里含子串」的路径不会被误杀。
 
 只检查 ops 前缀：其它模块（例如通知中心）确实有发送语义的路由不在本单范围内，
 避免把检查器做成全站禁词。
@@ -10,11 +12,13 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from typing import Any, Iterable
 
 OPS_PREFIX = "/api/ops"
 FORBIDDEN_ROUTE_TOKENS: tuple[str, ...] = ("send", "publish", "push", "broadcast")
+_SEGMENT_SPLIT = re.compile(r"[/\-_.]+")
 
 
 @dataclass(frozen=True)
@@ -80,6 +84,12 @@ def route_paths(app: Any, *, prefix: str = OPS_PREFIX) -> list[tuple[str, tuple[
     return sorted(set(found))
 
 
+def path_tokens(path: str) -> tuple[str, ...]:
+    """把路径按分隔符切成小写词，供精确比对禁用动词。"""
+
+    return tuple(part for part in _SEGMENT_SPLIT.split(path.lower()) if part)
+
+
 def find_forbidden_ops_routes(
     app: Any,
     *,
@@ -88,9 +98,9 @@ def find_forbidden_ops_routes(
 ) -> list[RouteViolation]:
     violations: list[RouteViolation] = []
     for path, methods in route_paths(app, prefix=prefix):
-        lowered = path.lower()
+        words = path_tokens(path)
         for token in tokens:
-            if token in lowered:
+            if token in words:
                 violations.append(
                     RouteViolation(path=path, token=token, methods=methods)
                 )
