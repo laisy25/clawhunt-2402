@@ -81,7 +81,19 @@ def main() -> int:
         tree_lines.append(f"{path.relative_to(ROOT).as_posix()}  ({path.stat().st_size} B)")
     write("tree.txt", "\n".join(tree_lines) + "\n")
 
-    ok = tests.returncode == 0 and static_pass.returncode == 0
+    demo = run(["scripts/demo_outbound_block.py"])
+    write(
+        "demo-blocked.txt",
+        f"$ python scripts/demo_outbound_block.py\nexit={demo.returncode}\n\n"
+        + (demo.stdout or "") + (demo.stderr or ""),
+    )
+
+    ok = (
+        tests.returncode == 0
+        and static_pass.returncode == 0
+        and routes_pass.returncode == 0
+        and demo.returncode == 0
+    )
     print("evidence 生成完成" if ok else "⚠ 有步骤未通过")
     return 0 if ok else 1
 

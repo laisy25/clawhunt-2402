@@ -1,0 +1,20 @@
+no-send-guard	静态检查 · ops 包无外发依赖	﻿2026-12-05T15:32:40.3383386Z ##[group]Run python tools/check_ops_no_send.py
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3383770Z ^[[36;1mpython tools/check_ops_no_send.py^[[0m
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3410868Z shell: /usr/bin/bash -e {0}
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3411004Z env:
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3411153Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3411384Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3411625Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3411834Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3412070Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3412285Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3412484Z ##[endgroup]
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3739422Z ops 发信守卫 · 静态检查
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3739844Z   扫描目录: /home/runner/work/clawhunt-2402/clawhunt-2402/app/ops
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3740157Z   文件数: 6
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3740396Z   禁止依赖: 31 个（邮件/短信/IM/公众号·社交）
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3740587Z 
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3740949Z FAIL sms_notify.py:7:7  import smtplib  [email]  SMTP 发信：ops 不得直接投递邮件；生成内容只能进复核队列，由人工在邮件渠道自行发布
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3741238Z 
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3741424Z 违规 1 处 · CI 失败（exit 1）
+no-send-guard	静态检查 · ops 包无外发依赖	2026-12-05T15:32:40.3786768Z ##[error]Process completed with exit code 1.

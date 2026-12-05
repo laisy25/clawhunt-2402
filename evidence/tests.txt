@@ -1,16 +1,16 @@
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=1901481875
+Using --randomly-seed=2201421925
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2402
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
 collected 75 items
 
-tests\test_ops_api.py ..........                                         [ 13%]
-tests\test_outbound_whitelist.py .....................                   [ 41%]
-tests\test_route_guard.py ..............                                 [ 60%]
-tests\test_no_send_imports.py ..............................             [100%]
+tests\test_outbound_whitelist.py .....................                   [ 28%]
+tests\test_route_guard.py ..............                                 [ 46%]
+tests\test_no_send_imports.py ..............................             [ 86%]
+tests\test_ops_api.py ..........                                         [100%]
 
 ============================== warnings summary ===============================
 ..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
@@ -22,4 +22,4 @@ tests\test_no_send_imports.py ..............................             [100%]
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 75 passed, 2 warnings in 10.62s =======================
+======================= 75 passed, 2 warnings in 9.58s ========================
