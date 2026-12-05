@@ -40,10 +40,12 @@ QUEUE = "http://review-queue.internal:8090"
 
 @pytest.fixture()
 def env(tmp_path: Path) -> dict[str, str]:
+    # 测试用内网主机名没有真实 DNS，显式关闭私网校验；校验本身另有专门用例
     return {
         "OPS_GATEWAY_BASE_URL": GATEWAY,
         "OPS_REVIEW_QUEUE_BASE_URL": QUEUE,
         "OPS_SECURITY_AUDIT_LOG": str(tmp_path / "audit" / "ops-security.jsonl"),
+        "OPS_OUTBOUND_ALLOW_PUBLIC_IP": "1",
     }
 
 
@@ -89,11 +91,19 @@ def test_allowlist_empty_without_env() -> None:
     assert allowlist.describe() == []
 
 
-def test_allowlist_extra_hosts_env(env: dict[str, str]) -> None:
-    allowlist = load_allowlist({**env, "OPS_OUTBOUND_ALLOWED_HOSTS": "smtp-relay.internal, 10.0.0.7"})
-    assert allowlist.allows("smtp-relay.internal")
-    assert allowlist.allows("10.0.0.7")
-    assert allowlist.source_of("smtp-relay.internal") == "OPS_OUTBOUND_ALLOWED_HOSTS"
+def test_allowlist_has_no_third_source(env: dict[str, str]) -> None:
+    """除两个客户端环境变量外，没有任何「再加一个主机」的开关。"""
+
+    allowlist = load_allowlist(
+        {
+            **env,
+            "OPS_OUTBOUND_ALLOWED_HOSTS": "smtp-relay.internal,10.0.0.7",
+            "OPS_ALLOWED_HOSTS": "x.internal",
+        }
+    )
+    assert allowlist.hosts == {"gateway.internal", "review-queue.internal"}
+    assert not allowlist.allows("smtp-relay.internal")
+    assert not allowlist.allows("10.0.0.7")
 
 
 def test_normalize_host_handles_userinfo_ipv6_and_port() -> None:
@@ -243,12 +253,12 @@ def test_multiple_blocks_appended_as_jsonl(env: dict[str, str]) -> None:
 # ---------- 私网地址校验（防内网域名被解析到公网） ----------
 
 
-def test_public_ip_blocked_when_private_required(env: dict[str, str]) -> None:
-    guard = OutboundGuard(
-        client="gateway",
-        allowlist=load_allowlist(env),
-        audit=SecurityAuditLog(env=env),
-        require_private_ip=True,
+def test_public_ip_blocked_by_default(env: dict[str, str]) -> None:
+    """默认就校验解析地址：内网域名解析到公网即拦截，不需要额外开关。"""
+
+    guard = build_guard(
+        "gateway",
+        env={**env, "OPS_OUTBOUND_ALLOW_PUBLIC_IP": "0"},
         resolver=lambda host: ["8.8.8.8"],
     )
     with pytest.raises(OutboundBlocked) as excinfo:
@@ -257,31 +267,36 @@ def test_public_ip_blocked_when_private_required(env: dict[str, str]) -> None:
     assert "8.8.8.8" in excinfo.value.detail
 
 
-def test_private_ip_allowed_when_private_required(env: dict[str, str]) -> None:
-    guard = OutboundGuard(
-        client="gateway",
-        allowlist=load_allowlist(env),
-        audit=SecurityAuditLog(env=env),
-        require_private_ip=True,
+def test_private_ip_allowed_by_default(env: dict[str, str]) -> None:
+    guard = build_guard(
+        "gateway",
+        env={**env, "OPS_OUTBOUND_ALLOW_PUBLIC_IP": "0"},
         resolver=lambda host: ["10.1.2.3"],
     )
     guard.check("GET", f"{GATEWAY}/v1/health")  # 不抛即通过
 
 
-def test_dns_failure_blocks_when_private_required(env: dict[str, str]) -> None:
+def test_dns_failure_blocks_by_default(env: dict[str, str]) -> None:
     def boom(host: str) -> list[str]:
         raise OSError("no such host")
 
-    guard = OutboundGuard(
-        client="gateway",
-        allowlist=load_allowlist(env),
-        audit=SecurityAuditLog(env=env),
-        require_private_ip=True,
+    guard = build_guard(
+        "gateway",
+        env={**env, "OPS_OUTBOUND_ALLOW_PUBLIC_IP": "0"},
         resolver=boom,
     )
     with pytest.raises(OutboundBlocked) as excinfo:
         guard.check("GET", f"{GATEWAY}/v1/health")
     assert excinfo.value.rule == RULE_DNS_UNRESOLVED
+
+
+def test_public_ip_allowed_only_with_explicit_flag(env: dict[str, str]) -> None:
+    guard = build_guard(
+        "gateway",
+        env={**env, "OPS_OUTBOUND_ALLOW_PUBLIC_IP": "1"},
+        resolver=lambda host: ["8.8.8.8"],
+    )
+    guard.check("GET", f"{GATEWAY}/v1/health")
 
 
 # ---------- 重定向 ----------

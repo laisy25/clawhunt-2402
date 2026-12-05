@@ -165,11 +165,11 @@ DIRECT_HTTP_MODULES: tuple[str, ...] = (
     "urllib.request",
 )
 
-# 白名单文件名（相对 ops 包根）。键是允许的模块文件，值是它被允许的原因。
+# 白名单文件名（相对 ops 包根）。只有网关客户端与复核队列客户端这两个文件
+# 可以直接使用 httpx/requests，没有第三个例外。
 OPS_HTTP_CLIENT_ALLOWED_FILES: dict[str, str] = {
     "gateway_client.py": "唯一的模型网关出站通道，内置主机白名单传输层",
     "review_queue_client.py": "唯一的复核队列出站通道，内置主机白名单传输层",
-    "transport.py": "白名单传输层自身需要 httpx 类型（不发起业务请求）",
 }
 
 

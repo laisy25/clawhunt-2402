@@ -12,9 +12,9 @@
 | 8 | lookalike 域名 | `gateway.internal.evil.com` | 精确主机匹配 | `test_subdomain_lookalike_is_blocked` |
 | 9 | 大小写/尾点绕过 | `GATEWAY.Internal.` | 主机规范化 | `test_allowlisted_host_is_case_and_trailing_dot_tolerant` |
 | 10 | 重定向跳板 | 白名单主机 302 到外网 | `follow_redirects=False` + `redirect_not_allowed` | `test_redirect_is_blocked_and_audited` |
-| 11 | DNS 劫持 | 内网域名解析到公网 IP | `OPS_OUTBOUND_REQUIRE_PRIVATE_IP=1` | `test_public_ip_blocked_when_private_required` |
+| 11 | DNS 劫持 | 内网域名解析到公网 IP | 默认开启的私网校验 | `test_public_ip_blocked_by_default` |
 | 12 | 非 http 方案 | `ftp://gateway.internal` | 方案白名单 | `test_scheme_not_allowed` |
-| 13 | 恶意文件名 | `gateway_client_v2.py` 里放 httpx | 只放行确切的三个文件名 | `test_http_client_in_other_client_like_name_still_fails` |
+| 13 | 恶意文件名 | `gateway_client_v2.py`、`transport.py` 里放 httpx | 只放行两个确切文件名 | `test_http_client_in_other_client_like_name_still_fails`、`test_transport_file_is_not_an_extra_exception` |
 | 14 | 语法无法解析 | 动态拼源码 | 解析失败即失败（fail-closed） | `test_syntax_error_fails_closed` |
 | 15 | 漏扫目录 | 把 ops 移到别处 | `--root` 不存在直接 exit 2 | `test_missing_ops_package_returns_2` |
 

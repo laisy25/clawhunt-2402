@@ -10,7 +10,7 @@
 python -m pip install -r requirements.txt
 python tools/check_ops_no_send.py      # ① 静态检查：ops 包无外发依赖
 python tools/check_ops_routes.py       # ② 路由检查：/api/ops 无发送动词
-python -m pytest                       # ③ 单元测试（75 passed）
+python -m pytest                       # ③ 单元测试（78 passed）
 ```
 
 一键复跑三条（Linux/macOS 与 Windows 均可用）：
@@ -93,9 +93,12 @@ python -m pytest tests/test_outbound_whitelist.py -k blocked -v
 |---|---|---|
 | `OPS_GATEWAY_BASE_URL` | 模型网关内部地址，其主机进入白名单 | 不配 → 白名单少一个主机 |
 | `OPS_REVIEW_QUEUE_BASE_URL` | 复核队列内部地址，其主机进入白名单 | 不配 → 白名单少一个主机 |
-| `OPS_OUTBOUND_ALLOWED_HOSTS` | 额外内部主机，逗号分隔 | 可空 |
 | `OPS_SECURITY_AUDIT_LOG` | 审计 JSONL 路径 | `var/audit/ops-security.jsonl` |
-| `OPS_OUTBOUND_REQUIRE_PRIVATE_IP` | `1` 时要求解析结果全是私有地址 | 关闭 |
+| `OPS_OUTBOUND_ALLOW_PUBLIC_IP` | `1` 时关闭私网校验（灰度环境用） | 不设 = 默认开启私网校验 |
+
+白名单严格等于上面两个客户端主机，没有第三个「再加一个主机」的开关。白名单主机必须解析到私有地址，
+解析失败或解析到公网一律按 `dns_unresolved` / `non_private_ip` 拦下；只有显式
+`OPS_OUTBOUND_ALLOW_PUBLIC_IP=1` 才关闭该校验。
 
 一个都不配 → 白名单为空 → **任何出站请求都被拦**（默认拒绝）。主机匹配是精确匹配：
 `gateway.internal.evil.com` 不会因为包含 `gateway.internal` 而放行。

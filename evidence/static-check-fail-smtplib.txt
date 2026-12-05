@@ -7,6 +7,6 @@ ops 发信守卫 · 静态检查
   禁止依赖: 31 个（邮件/短信/IM/公众号·社交）
 
 FAIL bad_import_app.py:7:7  import smtplib  [email]  SMTP 发信：ops 不得直接投递邮件；生成内容只能进复核队列，由人工在邮件渠道自行发布
-FAIL bad_import_app.py:9:7  direct-http requests  [transport]  ops 包内只有网关客户端与复核队列客户端可以直接使用 requests（允许文件：gateway_client.py、review_queue_client.py、transport.py），其它模块必须走白名单传输层
+FAIL bad_import_app.py:9:7  direct-http requests  [transport]  ops 包内只有网关客户端与复核队列客户端可以直接使用 requests（允许文件：gateway_client.py、review_queue_client.py），其它模块必须走白名单传输层
 
 违规 2 处 · CI 失败（exit 1）

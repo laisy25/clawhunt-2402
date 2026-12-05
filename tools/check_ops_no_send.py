@@ -3,8 +3,9 @@
 
 用 AST 扫描 `app/ops` 下所有 .py：
   1. 禁止 import 邮件 / 短信 / 即时通讯 / 公众号与社交平台 SDK；
-  2. 除网关客户端与复核队列客户端（及传输层自身）外，禁止直接使用
+  2. 除网关客户端与复核队列客户端外，禁止直接使用
      httpx / requests / aiohttp / urllib3 / http.client / urllib.request；
+     只放行 `gateway_client.py` 与 `review_queue_client.py` 两个确切文件名；
   3. 禁止用 `__import__("smtplib")`、`importlib.import_module("twilio")`
      这类动态导入绕过第 1 条，也禁止 `exec("import smtplib")`。
 

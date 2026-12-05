@@ -7,5 +7,5 @@ exit=0
     → OutboundBlocked: ops 出站请求被拦截：client=gateway host=evil.example.com rule=host_not_allowlisted · 白名单只含 2 个内部主机（来自环境变量），其它主机一律拦截
     → 内层传输层调用次数: 1（应为 1，拦截在出网前）
 [3] 审计日志 ops-security.jsonl：1 条
-    {"allowed_hosts": ["gateway.internal", "review-queue.internal"], "client": "gateway", "detail": "白名单只含 2 个内部主机（来自环境变量），其它主机一律拦截", "event": "ops.outbound.blocked", "host": "evil.example.com", "method": "POST", "pid": 33900, "rule": "host_not_allowlisted", "trace_id": null, "ts": "2026-12-05T15:34:18.704+00:00", "url": "http://evil.example.com/collect"}
+    {"allowed_hosts": ["gateway.internal", "review-queue.internal"], "client": "gateway", "detail": "白名单只含 2 个内部主机（来自环境变量），其它主机一律拦截", "event": "ops.outbound.blocked", "host": "evil.example.com", "method": "POST", "pid": 78540, "rule": "host_not_allowlisted", "trace_id": null, "ts": "2026-12-05T15:40:48.266+00:00", "url": "http://evil.example.com/collect"}
 [4] 查询串/口令是否落盘: 否

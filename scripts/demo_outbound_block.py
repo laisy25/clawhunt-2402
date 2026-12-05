@@ -28,6 +28,8 @@ def main() -> int:
             "OPS_GATEWAY_BASE_URL": "http://gateway.internal:8080",
             "OPS_REVIEW_QUEUE_BASE_URL": "http://review-queue.internal:8090",
             "OPS_SECURITY_AUDIT_LOG": str(audit_path),
+            # 演示环境没有真实内网 DNS，关闭私网校验；默认是开启的
+            "OPS_OUTBOUND_ALLOW_PUBLIC_IP": "1",
         }
         hits: list[str] = []
 

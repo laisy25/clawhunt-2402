@@ -189,6 +189,21 @@ def test_http_client_in_other_client_like_name_still_fails(tmp_path: Path) -> No
     assert proc.returncode == 1
 
 
+def test_http_client_whitelist_is_exactly_two_files() -> None:
+    from app.core.no_send_rules import OPS_HTTP_CLIENT_ALLOWED_FILES
+
+    assert set(OPS_HTTP_CLIENT_ALLOWED_FILES) == {"gateway_client.py", "review_queue_client.py"}
+
+
+def test_transport_file_is_not_an_extra_exception(tmp_path: Path) -> None:
+    """没有「传输层文件」这个第三个例外；ops 包内任何其它文件用 httpx 都失败。"""
+
+    write_module(tmp_path, "transport.py", "import httpx\n")
+    proc = run_checker("--root", str(tmp_path))
+    assert proc.returncode == 1
+    assert "direct-http httpx" in proc.stdout
+
+
 def test_relative_imports_are_not_flagged(tmp_path: Path) -> None:
     write_module(
         tmp_path,

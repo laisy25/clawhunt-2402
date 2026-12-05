@@ -6,7 +6,8 @@
 
 from __future__ import annotations
 
-from typing import Any, AsyncIterator, Iterable
+import os
+from typing import Any, AsyncIterator
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -16,7 +17,7 @@ from app.core.no_send_rules import (
     OPS_HTTP_CLIENT_ALLOWED_FILES,
     dependency_categories,
 )
-from app.core.outbound import load_allowlist
+from app.core.outbound import ALLOW_PUBLIC_IP_ENV, env_flag, load_allowlist
 from app.ops.review_queue_client import ReviewQueueClient
 from app.ops.summaries import DraftStore, build_draft
 
@@ -131,6 +132,7 @@ def guard_policy() -> dict[str, Any]:
     return {
         "allowlisted_hosts": allowlist.describe(),
         "deny_by_default": len(allowlist.hosts) == 0,
+        "private_ip_required": not env_flag(os.environ, ALLOW_PUBLIC_IP_ENV),
         "forbidden_dependency_categories": {
             category: list(modules)
             for category, modules in dependency_categories().items()

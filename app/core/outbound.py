@@ -1,17 +1,18 @@
 """ops 出站主机白名单传输层。
 
 设计要点：
-  * 默认拒绝。白名单只从环境变量读取：`OPS_GATEWAY_BASE_URL`、
-    `OPS_REVIEW_QUEUE_BASE_URL`，可选 `OPS_OUTBOUND_ALLOWED_HOSTS`（逗号分隔）。
-    一个都没配 → 白名单为空 → 任何出站都被拦。
+  * 白名单严格等于网关与复核队列两个内部主机：只从 `OPS_GATEWAY_BASE_URL`、
+    `OPS_REVIEW_QUEUE_BASE_URL` 读取，没有第三个加白来源。一个都没配 →
+    白名单为空 → 任何出站都被拦。
   * 拦截点在传输层，不在业务代码：只要有人拿到 httpx 客户端直接请求，
     仍然会先过 `OutboundGuard.check()`，命中非白名单主机抛 `OutboundBlocked`。
   * 每次拦截写一条 JSONL 安全审计（追加写 + fsync，多进程安全），
     记录客户端名、方法、主机、去参数后的 URL、规则与请求追踪号，不记请求体。
   * 不允许重定向（`follow_redirects=False`）：否则白名单主机的 302 会把请求
     带到白名单外的地址。
-  * 可选 `OPS_OUTBOUND_REQUIRE_PRIVATE_IP=1`：解析出的地址必须全部是私有地址，
-    防止「内网域名被解析到公网」的 DNS 劫持。
+  * 默认校验解析地址：白名单主机必须解析到私有地址，防止「内网域名被解析到公网」；
+    只有显式设置 `OPS_OUTBOUND_ALLOW_PUBLIC_IP=1` 才关闭该校验（用于客户 DNS
+    尚未就绪的灰度环境）。
 """
 
 from __future__ import annotations
@@ -28,9 +29,8 @@ import httpx
 
 GATEWAY_ENV = "OPS_GATEWAY_BASE_URL"
 REVIEW_QUEUE_ENV = "OPS_REVIEW_QUEUE_BASE_URL"
-EXTRA_HOSTS_ENV = "OPS_OUTBOUND_ALLOWED_HOSTS"
 AUDIT_LOG_ENV = "OPS_SECURITY_AUDIT_LOG"
-REQUIRE_PRIVATE_IP_ENV = "OPS_OUTBOUND_REQUIRE_PRIVATE_IP"
+ALLOW_PUBLIC_IP_ENV = "OPS_OUTBOUND_ALLOW_PUBLIC_IP"
 DEFAULT_AUDIT_LOG = "var/audit/ops-security.jsonl"
 
 SAFE_SCHEMES = frozenset({"http", "https"})
@@ -138,16 +138,14 @@ class Allowlist:
 
 
 def load_allowlist(env: Mapping[str, str] | None = None) -> Allowlist:
+    """白名单严格等于两个客户端环境变量里的主机，没有第三个来源。"""
+
     env = dict(os.environ if env is None else env)
     hosts: dict[str, str] = {}
     for env_name in (GATEWAY_ENV, REVIEW_QUEUE_ENV):
         host = host_from_url(env.get(env_name, ""))
         if host:
             hosts.setdefault(host, env_name)
-    for raw in (env.get(EXTRA_HOSTS_ENV) or "").split(","):
-        host = normalize_host(raw)
-        if host:
-            hosts.setdefault(host, EXTRA_HOSTS_ENV)
     return Allowlist(hosts=frozenset(hosts), sources=hosts)
 
 
@@ -360,7 +358,8 @@ def build_guard(
         allowlist=allowlist if allowlist is not None else load_allowlist(env_map),
         audit=audit if audit is not None else SecurityAuditLog(env=env_map),
         require_private_ip=(
-            env_flag(env_map, REQUIRE_PRIVATE_IP_ENV)
+            # 默认开启：白名单主机必须解析到私有地址，显式关闭才允许公网地址
+            not env_flag(env_map, ALLOW_PUBLIC_IP_ENV)
             if require_private_ip is None
             else require_private_ip
         ),
