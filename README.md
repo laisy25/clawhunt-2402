@@ -136,6 +136,12 @@ python -m pytest tests/test_outbound_whitelist.py -k blocked -v
 - 不引入任何向境外发送数据的第三方 SDK（依赖清单只有 fastapi/httpx/pydantic/pytest）。
 - 数据只用虚构测试数据，仓库内不含客户名称与真实个人信息。
 
+## 修改边界（交付后 7 天）
+
+- 免费同步：规则表增删模块、白名单环境变量调整、路由禁用动词调整；累计不超过 4 工时。
+- 超出 4 小时的部分：新增渠道 SDK 每 5 个 0.2 人日，新增出站客户端文件每 2 个 0.3 人日，按同单价结算。
+- 不含人工复核界面、发布动作与真正的邮件/短信/公众号投递（后续工单）；本单目标正是让这些能力在 ops 包内不可达。
+
 ## 证据
 
 `evidence/tests.txt`（pytest 末行）、`evidence/static-check-*.txt`、
