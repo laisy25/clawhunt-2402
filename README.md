@@ -40,8 +40,11 @@ app/ops/review_queue_client.py 唯一允许出站的复核队列客户端
 app/ops/summaries.py           摘要模板、待办抽取、草稿状态
 tools/check_ops_no_send.py     CI 静态检查（AST）
 tools/check_ops_routes.py      CI 路由检查
-tests/                         75 个用例，含故意违规夹具
+tools/dump_rule_table.py       导出 docs/rule-table.md（--check 防文档漂移）
+tests/                         78 个用例，含故意违规夹具
 evidence/                      每次实跑的输出与 CI 运行记录
+docs/threat-model.md           15 类绕过面与残留风险
+docs/rule-table.md             31 个禁止模块的完整快照
 ```
 
 ## 三条验收怎么复现
@@ -109,7 +112,8 @@ python -m pytest tests/test_outbound_whitelist.py -k blocked -v
 
 ## CI 配置
 
-`.github/workflows/ops-no-send.yml` 三步串行：静态检查 → 路由检查 → `python -m pytest`。
+`.github/workflows/ops-no-send.yml` 四步串行：静态检查 → 路由检查 → `python -m pytest`
+→ 规则表文档漂移校验（`tools/dump_rule_table.py --check`）。
 任一失败即流水线失败；没有任何 `continue-on-error` 或 `--exit-zero` 的口子。
 
 ## 对接点（依赖其它工单，先用桩）

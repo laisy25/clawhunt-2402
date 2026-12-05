@@ -27,3 +27,5 @@ jobs:
         run: python tools/check_ops_routes.py
       - name: 单元测试
         run: python -m pytest
+      - name: 规则表文档未漂移
+        run: python tools/dump_rule_table.py --check
