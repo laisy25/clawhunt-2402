@@ -1,0 +1,29 @@
+name: ops-no-send
+
+# 运营辅助模块「无外发守卫」的 CI 片段：
+#   1. 静态检查：ops 包内不得出现发信/短信/IM/公众号 SDK，不得绕过网关客户端；
+#   2. 路由检查：/api/ops 下不得出现 /send、/publish、/push、/broadcast；
+#   3. 单元测试：上面两条 + 出站白名单传输层。
+# 任一环节失败即整条流水线失败，不允许 --no-verify 之类的绕过。
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  no-send-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 安装依赖
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+      - name: 静态检查 · ops 包无外发依赖
+        run: python tools/check_ops_no_send.py
+      - name: 路由检查 · ops 路径无发送动词
+        run: python tools/check_ops_routes.py
+      - name: 单元测试
+        run: python -m pytest

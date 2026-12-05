@@ -1,0 +1,13 @@
+$ python tools/check_ops_routes.py --app-file tests/fixtures/bad_routes_app.py:app
+exit=1
+
+ops 发信守卫 · 路由检查
+  前缀: /api/ops
+  禁用动词: /send、/publish、/push、/broadcast
+  受检路由: 2 条
+    OK   /api/ops/send [POST]
+    OK   /api/ops/summaries/{draft_id} [GET]
+
+FAIL /api/ops/send [POST] 命中禁用动词 /send
+
+违规 1 条 · CI 失败（exit 1）

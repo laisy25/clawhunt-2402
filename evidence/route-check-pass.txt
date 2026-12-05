@@ -1,0 +1,12 @@
+$ python tools/check_ops_routes.py
+exit=0
+
+ops 发信守卫 · 路由检查
+  前缀: /api/ops
+  禁用动词: /send、/publish、/push、/broadcast
+  受检路由: 4 条
+    OK   /api/ops/guard/policy [GET]
+    OK   /api/ops/review-queue [GET]
+    OK   /api/ops/summaries/draft [POST]
+    OK   /api/ops/summaries/{draft_id} [GET]
+✅ ops 路由全部不含发送类动词（4 条）

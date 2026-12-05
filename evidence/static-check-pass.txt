@@ -1,0 +1,9 @@
+$ python tools/check_ops_no_send.py
+exit=0
+
+ops 发信守卫 · 静态检查
+  扫描目录: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2402\app\ops
+  文件数: 5
+  禁止依赖: 31 个（邮件/短信/IM/公众号·社交）
+
+✅ 未发现外发依赖：5 个文件全部通过
